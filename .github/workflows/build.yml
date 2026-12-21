@@ -1,0 +1,37 @@
+name: Build Windows x64
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and run path tests
+        shell: cmd
+        run: build.cmd
+      - name: Prepare compiler-free installation bundle
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item CopyAsLinuxPath.dll,Stub.exe,AppxManifest.xml,install.cmd,install.ps1,uninstall.cmd,uninstall.ps1,README.md dist
+          Copy-Item Assets dist -Recurse
+          Get-FileHash dist\CopyAsLinuxPath.dll,dist\Stub.exe | Format-Table
+      - name: Validate package manifest and layout
+        shell: pwsh
+        run: |
+          $sdk = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin" -Directory | Where-Object { Test-Path (Join-Path $_.FullName "x64\makeappx.exe") } | Sort-Object Name -Descending | Select-Object -First 1
+          if (!$sdk) { throw "Windows SDK packaging tool not found" }
+          & (Join-Path $sdk.FullName "x64\makeappx.exe") pack /d dist /p "$env:RUNNER_TEMP\validation.msix" /o
+          if ($LASTEXITCODE -ne 0) { throw "Manifest/layout validation failed" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CopyAsLinuxPath-x64
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
+
