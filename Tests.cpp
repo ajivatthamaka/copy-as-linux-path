@@ -3,10 +3,10 @@
 int main() {
     struct Case { const wchar_t* input; const wchar_t* expected; };
     Case cases[] = {
-      {LR"(C:\Users\longf\Documents)", L"/mnt/c/Users/longf/Documents"},
+      {LR"(C:\Users\Alice\Documents)", L"/mnt/c/Users/Alice/Documents"},
       {LR"(D:\My Projects\demo)", L"/mnt/d/My Projects/demo"},
-      {LR"(\\wsl$\Debian\home\ajiva)", L"/home/ajiva"},
-      {LR"(\\wsl.localhost\Debian\home\ajiva\projects)", L"/home/ajiva/projects"},
+      {LR"(\\wsl$\Debian\home\alice)", L"/home/alice"},
+      {LR"(\\wsl.localhost\Debian\home\alice\projects)", L"/home/alice/projects"},
       {LR"(\\wsl.localhost\DEBIAN)", L"/"},
       {LR"(\\?\C:\long\file)", L"/mnt/c/long/file"},
       {LR"(\\?\UNC\wsl$\Debian\home)", L"/home"},
