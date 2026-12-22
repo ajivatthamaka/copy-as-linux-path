@@ -2,6 +2,7 @@
 #include <windows.h>
 #include <shobjidl.h>
 #include <shlwapi.h>
+#include <strsafe.h>
 #include <atomic>
 #include <new>
 #include <memory>
@@ -71,7 +72,13 @@ public:
     HRESULT STDMETHODCALLTYPE GetIcon(IShellItemArray*, LPWSTR* icon) override {
         if (!icon) return E_POINTER;
         *icon = nullptr;
-        return E_NOTIMPL;
+        // Same Windows resource registered for Windows.CopyAsPath.
+        wchar_t location[MAX_PATH + 32]{};
+        const UINT length = GetSystemDirectoryW(location, MAX_PATH);
+        if (!length) return HRESULT_FROM_WIN32(GetLastError());
+        if (length >= MAX_PATH) return HRESULT_FROM_WIN32(ERROR_INSUFFICIENT_BUFFER);
+        const HRESULT hr = StringCchCatW(location, ARRAYSIZE(location), L"\\imageres.dll,-5302");
+        return FAILED(hr) ? hr : SHStrDupW(location, icon);
     }
     HRESULT STDMETHODCALLTYPE GetToolTip(IShellItemArray*, LPWSTR* tip) override {
         return tip ? SHStrDupW(L"Copy selected paths for WSL Debian", tip) : E_POINTER;

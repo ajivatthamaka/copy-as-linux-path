@@ -16,6 +16,8 @@ if defined VSCMD_ARG_TGT_ARCH if /i not "%VSCMD_ARG_TGT_ARCH%"=="x64" (
 cl /nologo /std:c++17 /EHsc /utf-8 /MT /O2 /W4 Tests.cpp /Fe:PathTests.exe || exit /b 1
 PathTests.exe || exit /b 1
 cl /nologo /std:c++17 /EHsc /utf-8 /MT /O2 /W4 /LD CopyAsLinuxPath.cpp /link /OUT:CopyAsLinuxPath.dll /EXPORT:DllGetClassObject /EXPORT:DllCanUnloadNow /MACHINE:X64 ole32.lib uuid.lib shlwapi.lib user32.lib || exit /b 1
+cl /nologo /std:c++17 /EHsc /utf-8 /MT /O2 /W4 IconTest.cpp /Fe:IconTest.exe /link ole32.lib uuid.lib || exit /b 1
+IconTest.exe || exit /b 1
 cl /nologo /utf-8 /MT /O2 Stub.cpp /link /OUT:Stub.exe /SUBSYSTEM:WINDOWS /MACHINE:X64 || exit /b 1
 echo Build complete.
 exit /b 0
