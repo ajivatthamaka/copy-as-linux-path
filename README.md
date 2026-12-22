@@ -1,24 +1,27 @@
-# Copy as Linux Path
+# Copy as Linux Path 1.1.0
 
-Native Win32 x64 Windows 11 context menu command for WSL Debian. No local compiler, MSIX, certificate, Windows App SDK, or background application required for the precompiled bundle.
+A compact Windows 11 x64 modern context menu extension for WSL Debian, written in native C and built with Windows system DLLs only. No C/C++ runtime installation, WinUI, MSIX, certificate, background task, or local compiler.
 
-## Install
+## Setup
 
-Download the **CopyAsLinuxPath-x64** artifact from the successful GitHub Actions run.
-Extract into a permanent local directory, such as D:\Tools\CopyAsLinuxPath.
-Ensure Developer Mode is enabled. Double-click install.cmd. It registers the loose app manifest for the current user.
-If needed, sign out and sign back in, then enable the extension in Settings > Personalization > Context menu > App extensions.
-Do not move or delete the extracted folder while registered.
+Extract the GitHub Actions **CopyAsLinuxPath-x64** artifact into a permanent directory (e.g. D:\Tools\CopyAsLinuxPath). Open PowerShell there and run:
 
-## Function
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1
+```
 
-Select files or folders and choose Copy as Linux Path. Windows drive paths map to /mnt/<drive>/, and WSL Debian UNC paths map to their Linux filesystem paths. Multiple selections are copied one per line as Unicode text. This uses native in-memory conversion (default WSL automount root), not a subprocess; unsupported paths are rejected. Windows determines exact menu placement. Version 1.0.1 uses the Windows Copy as path icon resource (imageres.dll,-5302).
+Or run `.\setup.ps1` if script execution is already allowed. Developer Mode must be enabled. To uninstall:
 
-## Uninstall
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1 -Uninstall
+```
 
-Run uninstall.cmd. Sign out/in if needed before deleting the folder.
+ExecutionPolicy Bypass is only for the invoked process. Sign out/in if Explorer caches the entry. Keep the extracted files in place while the app is registered. To upgrade, use a new permanent directory and run setup; if an old registration blocks the update, uninstall the old version first.
+
+## Usage
+
+Select a file or folder and choose Copy as Linux Path. Windows drives map to /mnt/<drive>/ with default WSL automount settings; Debian UNC paths map to their Linux filesystem paths. Multiple paths are copied one per line as Unicode text. No wsl.exe process is launched. Uses the Windows Copy as path icon (imageres.dll,-5302); Windows controls menu placement and rendering.
 
 ## Build
 
-GitHub Actions compiles with static MSVC runtime, runs 14 conversion tests plus a COM icon test, validates the application layout with MakeAppx, and uploads a compiler-free ZIP. To build locally, use the x64 Visual C++ Build Tools and Windows SDK, then run build.cmd.
-
+GitHub Actions uses MSVC and Windows SDK to compile the DLL and placeholder EXE without a linked C/C++ runtime. The CI build runs 14 path tests, a COM icon test and MakeAppx manifest/layout validation. The runtime artifact contains one setup.ps1, DLL, EXE, manifest and required logo files. The build.cmd file is development-only.

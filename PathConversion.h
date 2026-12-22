@@ -1,35 +1,55 @@
 #pragma once
-#include <string>
-#include <string_view>
-#include <cwctype>
+#include <windows.h>
 
-// Debian with standard WSL automount root. Other distros and network shares
-// are rejected rather than returning a misleading Linux path.
-inline bool ConvertLinuxPath(std::wstring_view input, std::wstring& result) {
-    std::wstring p(input);
-    for (auto& c : p) if (c == L'\\') c = L'/';
-    auto starts = [&](std::wstring_view prefix) {
-        if (p.size() < prefix.size()) return false;
-        for (size_t i = 0; i < prefix.size(); ++i)
-            if (std::towlower(p[i]) != std::towlower(prefix[i])) return false;
-        return true;
-    };
-    if (starts(L"//?/UNC/")) p = L"//" + p.substr(8);
-    else if (starts(L"//?/")) p.erase(0, 4);
-    for (auto prefix : {std::wstring_view(L"//wsl$/Debian"),
-                        std::wstring_view(L"//wsl.localhost/Debian")}) {
-        if (starts(prefix) && (p.size() == prefix.size() || p[prefix.size()] == L'/')) {
-            result = p.size() == prefix.size() ? L"/" : p.substr(prefix.size());
-            return true;
-        }
-    }
-    if (p.size() >= 3 && p[1] == L':' && p[2] == L'/' &&
-        ((p[0] >= L'A' && p[0] <= L'Z') || (p[0] >= L'a' && p[0] <= L'z'))) {
-        result = L"/mnt/";
-        result += static_cast<wchar_t>(std::towlower(p[0]));
-        result += p.substr(2);
-        return true;
-    }
-    return false;
+static __inline WCHAR LowerAscii(WCHAR c) {
+    return c >= L'A' && c <= L'Z' ? (WCHAR)(c + (L'a' - L'A')) : c;
 }
-
+static __inline BOOL StartsWith(PCWSTR text, PCWSTR prefix) {
+    while (*prefix) {
+        if (!*text || LowerAscii(*text++) != LowerAscii(*prefix++)) return FALSE;
+    }
+    return TRUE;
+}
+static __inline void CopyString(PWSTR dest, PCWSTR src) {
+    while ((*dest++ = *src++) != 0) {}
+}
+static __inline void FreePath(PWSTR p) {
+    if (p) HeapFree(GetProcessHeap(), 0, p);
+}
+static __inline HRESULT ConvertLinuxPath(PCWSTR input, PWSTR* out) {
+    SIZE_T n;
+    PWSTR normalized, p, result, dest;
+    PCWSTR prefix = NULL, suffix;
+    SIZE_T i;
+    *out = NULL;
+    if (!input) return E_INVALIDARG;
+    n = (SIZE_T)lstrlenW(input);
+    if (n > 32767) return HRESULT_FROM_WIN32(ERROR_FILENAME_EXCED_RANGE);
+    normalized = (PWSTR)HeapAlloc(GetProcessHeap(), 0, (n + 1) * sizeof(WCHAR));
+    if (!normalized) return E_OUTOFMEMORY;
+    for (i = 0; i < n; ++i) normalized[i] = input[i] == L'\\' ? L'/' : input[i];
+    normalized[n] = 0;
+    p = normalized;
+    if (StartsWith(p, L"//?/UNC/")) { p += 6; p[0] = p[1] = L'/'; }
+    else if (StartsWith(p, L"//?/")) p += 4;
+    if (StartsWith(p, L"//wsl$/Debian")) prefix = L"//wsl$/Debian";
+    else if (StartsWith(p, L"//wsl.localhost/Debian")) prefix = L"//wsl.localhost/Debian";
+    if (prefix) {
+        suffix = p + lstrlenW(prefix);
+        if (*suffix && *suffix != L'/') { FreePath(normalized); return HRESULT_FROM_WIN32(ERROR_NOT_SUPPORTED); }
+    } else if (lstrlenW(p) >= 3 && LowerAscii(p[0]) >= L'a' && LowerAscii(p[0]) <= L'z' && p[1] == L':' && p[2] == L'/') {
+        suffix = p + 2;
+    } else { FreePath(normalized); return HRESULT_FROM_WIN32(ERROR_NOT_SUPPORTED); }
+    result = (PWSTR)HeapAlloc(GetProcessHeap(), 0, (n + 8) * sizeof(WCHAR));
+    if (!result) { FreePath(normalized); return E_OUTOFMEMORY; }
+    if (prefix) CopyString(result, *suffix ? suffix : L"/");
+    else {
+        CopyString(result, L"/mnt/");
+        dest = result + 5;
+        *dest++ = LowerAscii(p[0]);
+        CopyString(dest, suffix);
+    }
+    FreePath(normalized);
+    *out = result;
+    return S_OK;
+}

@@ -19,9 +19,11 @@ int main() {
       {L"", nullptr},
     };
     for (const auto& c : cases) {
-        std::wstring output;
-        bool ok = ConvertLinuxPath(c.input, output);
-        if (ok != (c.expected != nullptr) || (ok && output != c.expected)) {
+        PWSTR output = nullptr;
+        bool ok = SUCCEEDED(ConvertLinuxPath(c.input, &output));
+        std::wstring value = output ? output : L"";
+        FreePath(output);
+        if (ok != (c.expected != nullptr) || (ok && value != c.expected)) {
             std::wcerr << L"Failed: " << c.input << L"\n"; return 1;
         }
     }
