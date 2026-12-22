@@ -1,7 +1,4 @@
-# Copy as Linux Path (Windows 11 x64)
-# Install:   .\setup.ps1
-# Uninstall: .\setup.ps1 -Uninstall
-param([switch]$Uninstall)
+# Copy as Linux Path - install for the current user
 $ErrorActionPreference = 'Stop'
 
 # Windows PowerShell supplies the native Appx cmdlets.
@@ -14,19 +11,11 @@ if ($PSVersionTable.PSEdition -eq 'Core' -or $env:PROCESSOR_ARCHITECTURE -ne 'AM
         throw 'Windows x64 is required.'
     }
     $params = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $PSCommandPath)
-    if ($Uninstall) { $params += '-Uninstall' }
     & $ps @params
     exit $LASTEXITCODE
 }
 
 $name = 'DhammaGo.CopyAsLinuxPath.Dev'
-if ($Uninstall) {
-    Get-AppxPackage -Name $name | Remove-AppxPackage -ErrorAction Stop
-    if (Get-AppxPackage -Name $name) { throw 'Package still registered.' }
-    Write-Host 'Unregistered. Sign out and back in if Explorer still shows the menu.'
-    return
-}
-
 $dev = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock' -ErrorAction SilentlyContinue
 if ($dev.AllowDevelopmentWithoutDevLicense -ne 1) {
     throw 'Enable Developer Mode in Windows Settings, then rerun.'
@@ -37,6 +26,7 @@ foreach ($file in 'AppxManifest.xml','CopyAsLinuxPath.dll','Stub.exe') {
 }
 Add-AppxPackage -Register $manifest -ErrorAction Stop
 $pkg = Get-AppxPackage -Name $name
-if (!$pkg) { throw 'Registration could not be verified.' }
+$expectedVersion = ([xml](Get-Content -LiteralPath $manifest -Raw)).Package.Identity.Version
+if (!$pkg -or ($pkg.Version.ToString() -ne $expectedVersion)) { throw 'Registration version could not be verified.' }
 $pkg | Select-Object Name, Version, InstallLocation | Format-List
 Write-Host 'Installed. Keep this folder in place. Sign out and back in if needed.'

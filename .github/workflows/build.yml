@@ -18,14 +18,17 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force dist | Out-Null
-          Copy-Item CopyAsLinuxPath.dll,Stub.exe,AppxManifest.xml,setup.ps1 dist
+          Copy-Item CopyAsLinuxPath.dll,Stub.exe,AppxManifest.xml,install.ps1,uninstall.ps1 dist
           Copy-Item Assets dist -Recurse
           Get-ChildItem dist -Recurse -File | Select-Object Name,Length | Format-Table
           Get-FileHash dist\CopyAsLinuxPath.dll,dist\Stub.exe | Format-Table
-          $errors = $null
-          $tokens = $null
-          [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path dist\setup.ps1).Path, [ref]$tokens, [ref]$errors) | Out-Null
-          if ($errors) { throw ($errors | Out-String) }
+          foreach ($script in 'install.ps1','uninstall.ps1') {
+            $errors = $null
+            $tokens = $null
+            [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path "dist\$script").Path, [ref]$tokens, [ref]$errors) | Out-Null
+            if ($errors) { throw ($errors | Out-String) }
+            Write-Host "$script syntax OK"
+          }
       - name: Validate package manifest and layout
         shell: pwsh
         run: |
