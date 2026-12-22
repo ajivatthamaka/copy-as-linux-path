@@ -6,7 +6,7 @@
          xmlns:desktop4="http://schemas.microsoft.com/appx/manifest/desktop/windows10/4"
          xmlns:desktop5="http://schemas.microsoft.com/appx/manifest/desktop/windows10/5"
          IgnorableNamespaces="uap rescap com desktop4 desktop5">
-  <Identity Name="DhammaGo.CopyAsLinuxPath.Dev" Publisher="CN=DhammaGo" Version="1.1.1.0" ProcessorArchitecture="x64"/>
+  <Identity Name="DhammaGo.CopyAsLinuxPath.Dev" Publisher="CN=DhammaGo" Version="1.1.2.0" ProcessorArchitecture="x64"/>
   <Properties>
     <DisplayName>Copy as Linux Path</DisplayName>
     <PublisherDisplayName>DhammaGo</PublisherDisplayName>
