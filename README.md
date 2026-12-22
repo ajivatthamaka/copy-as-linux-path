@@ -77,3 +77,7 @@ build.cmd
 The build compiles the native C COM extension and stub executable and runs the path conversion and COM icon tests. GitHub Actions also prepares the installable folder with generated package logos and validates its manifest. The command icon comes from Windows itself.
 
 The current CI verifies compilation and package layout; interactive Explorer installation and behavior require desktop testing.
+
+## License
+
+[MIT](LICENSE).
