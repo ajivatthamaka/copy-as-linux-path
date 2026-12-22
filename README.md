@@ -7,7 +7,7 @@ Windows 11 x64 modern context menu extension for WSL Debian.
 Extract the ZIP into a permanent directory, then run:
 
 ```powershell
-pwsh -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
+pwsh -nop -ep bypass -f .\install.ps1
 ```
 
 Developer Mode must be enabled. Keep the extracted directory in place.
@@ -15,7 +15,9 @@ Developer Mode must be enabled. Keep the extracted directory in place.
 ## Uninstall
 
 ```powershell
-pwsh -NoProfile -ExecutionPolicy Bypass -File .\uninstall.ps1
+pwsh -nop -ep bypass -f .\uninstall.ps1
 ```
 
 Sign out and back in if Explorer caches the menu.
+
+Explorer uses the built-in Windows Copy as path icon. The three generated transparent PNGs are mandatory Appx package logos, not command icons.

@@ -19,7 +19,14 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force dist | Out-Null
           Copy-Item CopyAsLinuxPath.dll,Stub.exe,AppxManifest.xml,install.ps1,uninstall.ps1 dist
-          Copy-Item Assets dist -Recurse
+          # Required package logos only; Explorer uses the Windows system icon.
+          Add-Type -AssemblyName System.Drawing
+          New-Item -ItemType Directory -Force dist\Assets | Out-Null
+          foreach ($asset in @{ 'StoreLogo.png' = 50; 'Logo150.png' = 150; 'Logo44.png' = 44 }.GetEnumerator()) {
+            $bitmap = [System.Drawing.Bitmap]::new($asset.Value, $asset.Value)
+            try { $bitmap.Save((Join-Path (Resolve-Path dist\Assets).Path $asset.Key), [System.Drawing.Imaging.ImageFormat]::Png) }
+            finally { $bitmap.Dispose() }
+          }
           Get-ChildItem dist -Recurse -File | Select-Object Name,Length | Format-Table
           Get-FileHash dist\CopyAsLinuxPath.dll,dist\Stub.exe | Format-Table
           foreach ($script in 'install.ps1','uninstall.ps1') {
@@ -42,4 +49,3 @@ jobs:
           path: dist/
           if-no-files-found: error
           retention-days: 30
-
