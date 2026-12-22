@@ -26,7 +26,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force dist | Out-Null
-          Copy-Item CopyAsLinuxPath.dll,Stub.exe,AppxManifest.xml,install.cmd,uninstall.cmd dist
+          Copy-Item CopyAsLinuxPath.dll,Stub.exe,AppxManifest.xml,install.cmd,uninstall.cmd,README.md,LICENSE dist
           # Required package logos only; Explorer uses the Windows system icon.
           Add-Type -AssemblyName System.Drawing
           New-Item -ItemType Directory -Force dist\Assets | Out-Null
