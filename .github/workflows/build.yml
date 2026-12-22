@@ -18,7 +18,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force dist | Out-Null
-          Copy-Item CopyAsLinuxPath.dll,Stub.exe,AppxManifest.xml,install.ps1,uninstall.ps1 dist
+          Copy-Item CopyAsLinuxPath.dll,Stub.exe,AppxManifest.xml,install.cmd,uninstall.cmd dist
           # Required package logos only; Explorer uses the Windows system icon.
           Add-Type -AssemblyName System.Drawing
           New-Item -ItemType Directory -Force dist\Assets | Out-Null
@@ -29,10 +29,13 @@ jobs:
           }
           Get-ChildItem dist -Recurse -File | Select-Object Name,Length | Format-Table
           Get-FileHash dist\CopyAsLinuxPath.dll,dist\Stub.exe | Format-Table
-          foreach ($script in 'install.ps1','uninstall.ps1') {
+          foreach ($script in 'install.cmd','uninstall.cmd') {
             $errors = $null
             $tokens = $null
-            [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path "dist\$script").Path, [ref]$tokens, [ref]$errors) | Out-Null
+            $line = Get-Content "dist\$script" | Where-Object { $_ -match '^@?pwsh -nop -c ".+"$' }
+            if (@($line).Count -ne 1) { throw "Missing PowerShell command in $script" }
+            $command = ($line -replace '^@?pwsh -nop -c "', '' -replace '"$', '').Replace('%%', '%')
+            [System.Management.Automation.Language.Parser]::ParseInput($command, [ref]$tokens, [ref]$errors) | Out-Null
             if ($errors) { throw ($errors | Out-String) }
             Write-Host "$script syntax OK"
           }

@@ -4,18 +4,18 @@ Windows 11 x64 modern context menu extension for WSL Debian.
 
 ## Install
 
-Extract the ZIP into a permanent directory, then run:
+Requires PowerShell 7 and Windows Developer Mode. Extract the ZIP to a permanent directory, then double-click `install.cmd` or run:
 
 ```powershell
-pwsh -nop -ep bypass -f .\install.ps1
+.\install.cmd
 ```
-
-Developer Mode must be enabled. Keep the extracted directory in place.
 
 ## Uninstall
 
+Double-click `uninstall.cmd` or run:
+
 ```powershell
-pwsh -nop -ep bypass -f .\uninstall.ps1
+.\uninstall.cmd
 ```
 
 Sign out and back in if Explorer caches the menu.
